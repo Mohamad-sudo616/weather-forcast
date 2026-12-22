@@ -156,10 +156,126 @@ body {
 
 }
 
-.weather-section{
+
+
+
+
+
+/* Main dashboard layout */
+
+.dashboard-layout {
     max-width: 1100px;
     margin: 30px auto 0;
+
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 20px;
+
+    align-items: start;
 }
+
+/* Left column */
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+
+
+/* Hourly forecast card */
+
+.hourly-card {
+    background-color: #252542;
+
+    border: 1px solid #343451;
+    border-radius: 12px;
+
+    padding: 15px;
+    color: white;
+}
+
+/* Hourly header */
+
+.hourly-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 15px;
+}
+
+.hourly-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Day dropdown */
+
+.day-select {
+    background-color: #393956;
+    color: white;
+
+    border: none;
+    border-radius: 5px;
+
+    padding: 7px 10px;
+    font-size: 11px;
+
+    outline: none;
+    cursor: pointer;
+}
+
+/* Hourly list */
+
+.hourly-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Individual hourly row */
+
+.hourly-item {
+    display: flex;
+    align-items: center;
+
+    background-color: #33334F;
+
+    padding: 10px;
+    border-radius: 7px;
+
+    gap: 10px;
+}
+
+/* Weather icon */
+
+.hourly-icon {
+    font-size: 15px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Time */
+
+.hourly-time {
+    font-size: 12px;
+    color: #eeeeff;
+}
+
+/* Temperature */
+
+.hourly-temp {
+    font-size: 12px;
+    color: #eeeeff;
+
+    margin-left: auto;
+}
+
+
+
+
 
 .current-weather-card {
     width:100%;
@@ -231,4 +347,11 @@ body {
         font-size: 40px;
     }
 
+    .dashboard-layout {
+    grid-template-columns: 1fr;
+}
+
+.hourly-card {
+    width: 100%;
+}
 }
