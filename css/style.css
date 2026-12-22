@@ -320,6 +320,39 @@ body {
     font-weight: 600;
 }
 
+
+
+
+.weather-details{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+
+}
+
+
+.detail-card{
+    background-color: #252542;
+    border: 1px solid #343451;
+    border-radius: 8px;
+    padding: 15px 12px;
+    min-height: 75px;
+}
+
+
+.detail-card p{
+    color: #b9b9d0;
+
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.detail-card{
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 500;
+}
+
 @media (max-width: 600px) {
 
     .current-weather-card {
@@ -353,5 +386,16 @@ body {
 
 .hourly-card {
     width: 100%;
+
+
 }
+
+    .weather-details {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
 }
+
+
+
