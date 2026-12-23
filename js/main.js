@@ -6,6 +6,11 @@ async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
 
     const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Unable to fetch weather data");
+    }
+
     const data = await response.json();
 
     return data;
@@ -61,17 +66,29 @@ function displaySuggestions(cities) {
 }
 
 
-function selectCity(city) {
-    searchInput.value = city.name;
+async function selectCity(city) {
+    console.log("1. City selected:", city);
 
+    searchInput.value = city.name;
     suggestionsList.style.display = "none";
 
-    console.log("Selected city:", city);
-    console.log("Latitude:", city.latitude);
-    console.log("Longitude:", city.longitude);
+    try {
+        console.log("2. Sending weather request...");
+
+        const weatherData = await getWeather(
+            city.latitude,
+            city.longitude
+        );
+
+        console.log("3. Weather received!");
+        console.log(weatherData);
+
+        console.log("Temperature:", weatherData.current.temperature_2m);
+
+    } catch (error) {
+        console.error("Weather error:", error);
+    }
 }
-
-
 /////////////////////////////////////////////////////
 
 
