@@ -67,23 +67,16 @@ function displaySuggestions(cities) {
 
 
 async function selectCity(city) {
-    console.log("1. City selected:", city);
-
     searchInput.value = city.name;
     suggestionsList.style.display = "none";
 
     try {
-        console.log("2. Sending weather request...");
-
         const weatherData = await getWeather(
             city.latitude,
             city.longitude
         );
 
-        console.log("3. Weather received!");
-        console.log(weatherData);
-
-        console.log("Temperature:", weatherData.current.temperature_2m);
+        console.log("Weather data:", weatherData);
 
     } catch (error) {
         console.error("Weather error:", error);
