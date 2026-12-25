@@ -2,9 +2,22 @@ const searchInput = document.querySelector(".search-input");
 const searchBtn = document.querySelector(".search-btn");
 const suggestionsList = document.querySelector(".suggestions-list");
 
-async function getWeather(latitude, longitude) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+const cityNameElement = document.querySelector(".weather-location h2");
 
+const temperatureElement = document.querySelector(".weather-temperature h1");
+
+const feelsLikeElement = document.querySelector(".detail-card:nth-child(1) h3");
+
+const humidityElement = document.querySelector(".detail-card:nth-child(2) h3");
+
+const windElement = document.querySelector(".detail-card:nth-child(3) h3");
+
+const precipitationElement = document.querySelector(".detail-card:nth-child(4) h3");
+
+
+
+async function getWeather(latitude, longitude) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -76,7 +89,11 @@ async function selectCity(city) {
             city.longitude
         );
 
+        displayCurrentWeather(city, weatherData);
+
         console.log("Weather data:", weatherData);
+
+        
 
     } catch (error) {
         console.error("Weather error:", error);
@@ -109,3 +126,27 @@ searchInput.addEventListener("input", () => {
         }
     }, 400);
 });
+
+
+
+function displayCurrentWeather(city, weatherData) {
+
+    const current = weatherData.current;
+
+    cityNameElement.textContent = city.name;
+
+    temperatureElement.textContent =
+        `${Math.round(current.temperature_2m)}°`;
+
+    feelsLikeElement.textContent =
+        `${Math.round(current.apparent_temperature)}°`;
+
+    humidityElement.textContent =
+        `${current.relative_humidity_2m}%`;
+
+    windElement.textContent =
+        `${current.wind_speed_10m} km/h`;
+        
+    precipitationElement.textContent =
+        `${current.precipitation} mm`;
+}
