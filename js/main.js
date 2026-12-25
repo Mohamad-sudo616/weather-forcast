@@ -14,6 +14,10 @@ const windElement = document.querySelector(".detail-card:nth-child(3) h3");
 
 const precipitationElement = document.querySelector(".detail-card:nth-child(4) h3");
 
+const weatherIconElement = document.querySelector(".weather-icon");
+
+const weatherDescriptionElement = document.querySelector(".weather-description");
+
 
 
 async function getWeather(latitude, longitude) {
@@ -149,4 +153,58 @@ function displayCurrentWeather(city, weatherData) {
         
     precipitationElement.textContent =
         `${current.precipitation} mm`;
+
+        console.log("Current precipitation:", current.precipitation);
+console.log("Current weather:", current);
+
+const weatherInfo = getWeatherInfo(current.weather_code);
+
+weatherIconElement.textContent = weatherInfo.icon;
+
+weatherDescriptionElement.textContent = weatherInfo.description;
+}
+
+
+
+
+function getWeatherInfo(code) {
+
+    if (code === 0) {
+        return { icon: "☀️", description: "clear sky "};
+    }
+
+    if (code === 1  ||  code === 2) {
+        return { icon: "🌤️", description: "partly cloudy "};
+    }
+
+    if (code === 3) {
+        return { icon: "☁️", description: "cloudy"};
+    }
+
+        if (code >= 45 && code <= 48) {
+        return { icon: "🌫️", description: "foggy"};
+    }
+
+        if (code >= 51 && code <= 67) {
+        return { icon: "🌧️", description: "rainy "};
+    }
+
+        if (code >= 71 && code <= 77) {
+        return { icon: "❄️", description: "Snowy" };
+    }
+
+    if (code >= 80 && code <= 82) {
+        return { icon: "🌦️", description: "Rain showers" };
+    }
+
+    if (code >= 85 && code <= 86) {
+        return { icon: "🌨️", description: "Snow showers" };
+    }
+
+        if (code >= 95 && code <= 99) {
+        return { icon: "⛈️", description: "tunderstorm"};
+    }
+
+        return { icon: "🌡️", description: "Unknown" };
+
 }
