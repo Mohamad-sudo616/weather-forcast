@@ -237,7 +237,7 @@ function displayForecast(weatherData) {
         forecastItem.classList.add("forecast-item");
 
         forecastItem.innerHTML = `
-            <span class="forecast-day">${date}</span>
+            <span class="forecast-day">${dayName}</span>
             <span class="forecast-icon">${weatherInfo.icon}</span>
             <span class="forecast-high">
                 ${Math.round(daily.temperature_2m_max[index])}°
