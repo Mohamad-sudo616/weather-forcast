@@ -19,6 +19,8 @@ const weatherIconElement = document.querySelector(".weather-icon");
 const weatherDescriptionElement = document.querySelector(".weather-description");
 
 
+const forecastList = document.querySelector(".forecast-list");
+
 
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
@@ -94,6 +96,7 @@ async function selectCity(city) {
         );
 
         displayCurrentWeather(city, weatherData);
+        displayForecast(weatherData);
 
         console.log("Weather data:", weatherData);
 
@@ -162,6 +165,8 @@ const weatherInfo = getWeatherInfo(current.weather_code);
 weatherIconElement.textContent = weatherInfo.icon;
 
 weatherDescriptionElement.textContent = weatherInfo.description;
+
+console.log("daoly weather:",weatherData.daily);
 }
 
 
@@ -207,4 +212,41 @@ function getWeatherInfo(code) {
 
         return { icon: "🌡️", description: "Unknown" };
 
+}
+
+
+
+
+
+function displayForecast(weatherData) {
+
+    const daily = weatherData.daily;
+
+    forecastList.innerHTML = "";
+
+    daily.time.forEach((date, index) => {
+
+        const dayName = new Date(date).toLocaleDateString("en-US", {
+            weekday: "short"
+        });
+        const weatherInfo = getWeatherInfo(daily.weather_code[index]);
+        
+
+        const forecastItem = document.createElement("div");
+
+        forecastItem.classList.add("forecast-item");
+
+        forecastItem.innerHTML = `
+            <span class="forecast-day">${date}</span>
+            <span class="forecast-icon">${weatherInfo.icon}</span>
+            <span class="forecast-high">
+                ${Math.round(daily.temperature_2m_max[index])}°
+            </span>
+            <span class="forecast-low">
+                ${Math.round(daily.temperature_2m_min[index])}°
+            </span>
+        `;
+
+        forecastList.appendChild(forecastItem);
+    });
 }
