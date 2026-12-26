@@ -21,9 +21,14 @@ const weatherDescriptionElement = document.querySelector(".weather-description")
 
 const forecastList = document.querySelector(".forecast-list");
 
+const hourlyList = document.querySelector(".hourly-list");
+
+const daySelect = document.querySelector(".day-select");
+
+let selectedWeatherData = null;
 
 async function getWeather(latitude, longitude) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -89,23 +94,47 @@ async function selectCity(city) {
     searchInput.value = city.name;
     suggestionsList.style.display = "none";
 
+ 
     try {
         const weatherData = await getWeather(
             city.latitude,
             city.longitude
         );
 
+        selectedWeatherData = weatherData;
+
         displayCurrentWeather(city, weatherData);
         displayForecast(weatherData);
 
-        console.log("Weather data:", weatherData);
+        daySelect.innerHTML = "";
 
-        
+weatherData.daily.time.forEach(date => {
+
+    const option = document.createElement("option");
+
+    option.value = date;
+
+    option.textContent = new Date(date).toLocaleDateString("en-US", {
+        weekday: "long"
+    });
+
+    daySelect.appendChild(option);
+
+});
+
+        const today = weatherData.current.time.split("T")[0];
+
+        daySelect.value = today;
+
+        displayHourlyForecast(weatherData, today);
+
+        console.log("Weather data:", weatherData);
 
     } catch (error) {
         console.error("Weather error:", error);
     }
 }
+
 /////////////////////////////////////////////////////
 
 
@@ -134,6 +163,19 @@ searchInput.addEventListener("input", () => {
     }, 400);
 });
 
+
+daySelect.addEventListener("change", () => {
+
+    if (!selectedWeatherData) {
+        return;
+    }
+
+    displayHourlyForecast(
+        selectedWeatherData,
+        daySelect.value
+    );
+
+});
 
 
 function displayCurrentWeather(city, weatherData) {
@@ -248,5 +290,43 @@ function displayForecast(weatherData) {
         `;
 
         forecastList.appendChild(forecastItem);
+    });
+}
+
+
+
+
+function displayHourlyForecast(weatherData, selectedDate) {
+
+    const hourly = weatherData.hourly;
+
+    hourlyList.innerHTML = "";
+
+    hourly.time.forEach((time, index) => {
+
+        if (!time.startsWith(selectedDate)) {
+            return;
+        }
+
+        const weatherInfo = getWeatherInfo(hourly.weather_code[index]);
+
+        const hour = new Date(time).toLocaleTimeString("en-US", {
+            hour: "numeric",
+            hour12: true
+        });
+
+        const hourlyItem = document.createElement("div");
+
+        hourlyItem.classList.add("hourly-item");
+
+        hourlyItem.innerHTML = `
+            <span class="hourly-icon">${weatherInfo.icon}</span>
+            <span class="hourly-time">${hour}</span>
+            <span class="hourly-temp">
+                ${Math.round(hourly.temperature_2m[index])}°
+            </span>
+        `;
+
+        hourlyList.appendChild(hourlyItem);
     });
 }
