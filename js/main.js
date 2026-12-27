@@ -16,8 +16,6 @@ const precipitationElement = document.querySelector(".detail-card:nth-child(4) h
 
 const weatherIconElement = document.querySelector(".weather-icon");
 
-const weatherDescriptionElement = document.querySelector(".weather-description");
-
 const dateElement = document.querySelector(".weather-location p");
 
 
@@ -296,7 +294,6 @@ weatherIconElement.innerHTML =
 
 
 
-weatherDescriptionElement.textContent = weatherInfo.description;
 
 console.log("daoly weather:",weatherData.daily);
 }
@@ -418,9 +415,15 @@ function displayHourlyForecast(weatherData, selectedDate) {
 
     hourly.time.forEach((time, index) => {
 
-        if (!time.startsWith(selectedDate)) {
-            return;
-        }
+    if (!time.startsWith(selectedDate)) {
+        return;
+    }
+
+    const hourNumber = new Date(time).getHours();
+
+    if (hourNumber < 15 || hourNumber > 22) {
+        return;
+    }
 
         const weatherInfo = getWeatherInfo(hourly.weather_code[index]);
 
