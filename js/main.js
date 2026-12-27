@@ -291,7 +291,10 @@ console.log("Current weather:", current);
 
 const weatherInfo = getWeatherInfo(current.weather_code);
 
-weatherIconElement.textContent = weatherInfo.icon;
+weatherIconElement.innerHTML =
+    `<img src="images/${weatherInfo.icon}" alt="${weatherInfo.description}">`;
+
+
 
 weatherDescriptionElement.textContent = weatherInfo.description;
 
@@ -304,27 +307,27 @@ console.log("daoly weather:",weatherData.daily);
 function getWeatherInfo(code) {
 
     if (code === 0) {
-        return { icon: "☀️", description: "clear sky "};
+        return { icon: "icon-sunny.webp" , description: "clear sky "};
     }
 
     if (code === 1  ||  code === 2) {
-        return { icon: "🌤️", description: "partly cloudy "};
+        return { icon: "icon-partly-cloudy.webp", description: "partly cloudy "};
     }
 
     if (code === 3) {
-        return { icon: "☁️", description: "cloudy"};
+        return { icon: "icon-overcast.webp", description: "cloudy"};
     }
 
         if (code >= 45 && code <= 48) {
-        return { icon: "🌫️", description: "foggy"};
+        return { icon: "icon-fog.webp", description: "foggy"};
     }
 
         if (code >= 51 && code <= 67) {
-        return { icon: "🌧️", description: "rainy "};
+        return { icon: "icon-rain.webp", description: "rainy "};
     }
 
         if (code >= 71 && code <= 77) {
-        return { icon: "❄️", description: "Snowy" };
+        return { icon: "icon-snow.webp", description: "Snowy" };
     }
 
     if (code >= 80 && code <= 82) {
@@ -332,11 +335,11 @@ function getWeatherInfo(code) {
     }
 
     if (code >= 85 && code <= 86) {
-        return { icon: "🌨️", description: "Snow showers" };
+        return { icon: "icon-drizzle.webp", description: "Snow showers" };
     }
 
         if (code >= 95 && code <= 99) {
-        return { icon: "⛈️", description: "tunderstorm"};
+        return { icon: "icon-storm.webp", description: "tunderstorm"};
     }
 
         return { icon: "🌡️", description: "Unknown" };
@@ -389,7 +392,9 @@ function displayForecast(weatherData) {
 
         forecastItem.innerHTML = `
             <span class="forecast-day">${dayName}</span>
-            <span class="forecast-icon">${weatherInfo.icon}</span>
+            <span class="forecast-icon">
+    <img src="images/${weatherInfo.icon}" alt="${weatherInfo.description}">
+</span>
             <span class="forecast-high">
                 ${formatTemperature(daily.temperature_2m_max[index])}
             </span>
@@ -429,7 +434,9 @@ function displayHourlyForecast(weatherData, selectedDate) {
         hourlyItem.classList.add("hourly-item");
 
         hourlyItem.innerHTML = `
-            <span class="hourly-icon">${weatherInfo.icon}</span>
+<span class="hourly-icon">
+    <img src="images/${weatherInfo.icon}" alt="${weatherInfo.description}">
+</span>
             <span class="hourly-time">${hour}</span>
             <span class="hourly-temp">
                 ${formatTemperature(hourly.temperature_2m[index])}
