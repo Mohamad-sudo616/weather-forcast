@@ -165,6 +165,19 @@ let searchTimeout;
 searchInput.addEventListener("input", () => {
     const cityName = searchInput.value.trim();
 
+    
+
+
+    const error = validateCityInput(searchInput.value);
+
+if (error) {
+    loadingMessage.textContent = error;
+    suggestionsList.style.display = "none";
+    return;
+}
+
+loadingMessage.textContent = "";
+
     clearTimeout(searchTimeout);
 
     if (cityName.length < 2) {
@@ -186,6 +199,40 @@ searchInput.addEventListener("input", () => {
 });
 
 
+
+
+
+searchBtn.addEventListener("click", async () => {
+    const error = validateCityInput(searchInput.value);
+
+    if (error) {
+        loadingMessage.textContent = error;
+        suggestionsList.style.display = "none";
+        return;
+    }
+
+    loadingMessage.textContent = "";
+
+    try {
+        const cities = await getCities(searchInput.value.trim());
+
+        if (cities.length === 0) {
+            loadingMessage.textContent = "City not found. Try another name.";
+            return;
+        }
+
+        selectCity(cities[0]);
+
+    } catch (error) {
+        loadingMessage.textContent = "Unable to search. Please try again.";
+    }
+});
+
+
+
+
+
+
 daySelect.addEventListener("change", () => {
 
     if (!selectedWeatherData) {
@@ -200,27 +247,7 @@ daySelect.addEventListener("change", () => {
 });
 
 
-unitsBtn.addEventListener("click", () => {
 
-    isMetric = !isMetric;
-
-    console.log("Metric mode:", isMetric);
-
-    if (!selectedWeatherData) {
-        return;
-    }
-
-    displayCurrentWeather(selectedCity, selectedWeatherData);
-
-    displayForecast(selectedWeatherData);
-
-    displayHourlyForecast(
-        selectedWeatherData,
-        daySelect.value
-    );
-
-
-});
 
 unitsBtn.addEventListener("click", () => {
     unitsDropdown.classList.toggle("show");
@@ -438,3 +465,30 @@ const savedCity = localStorage.getItem("lastCity");
 if (savedCity) {
     selectCity(JSON.parse(savedCity));
 }
+
+
+function validateCityInput(value) {
+    const city = value.trim();
+
+    if (city === "") {
+        return "Please enter a city name.";
+    }
+
+    if (/\d/.test(city)) {
+        return "Please enter a city name, not numbers.";
+    }
+
+    const validCharacters = /^[\p{L}\p{M}\s.'’-]+$/u;
+
+    if (!validCharacters.test(city)) {
+        return "Special symbols are not allowed.";
+    }
+
+    return null;
+}
+
+console.log(validateCityInput("London"));
+console.log(validateCityInput("12345"));
+console.log(validateCityInput("London @#$"));
+console.log(validateCityInput(""));
+console.log(validateCityInput("São Paulo"));
