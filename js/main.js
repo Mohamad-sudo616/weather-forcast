@@ -31,7 +31,7 @@ let selectedWeatherData = null;
 
 const unitsBtn = document.querySelector(".units-btn");
 
-let isMetric = true;
+let isMetric = localStorage.getItem("isMetric") !== "false";
 
 let selectedCity = null;
 
@@ -114,6 +114,8 @@ async function selectCity(city) {
 
         selectedWeatherData = weatherData;
         selectedCity = city;
+
+        localStorage.setItem("lastCity", JSON.stringify(city));
 
         displayCurrentWeather(city, weatherData);
         displayForecast(weatherData);
@@ -409,6 +411,8 @@ unitOptions.forEach(option => {
     option.addEventListener("click", () => {
         isMetric = option.dataset.unit === "metric";
 
+        localStorage.setItem("isMetric", isMetric);
+
         unitsDropdown.classList.remove("show");
 
         if (!selectedWeatherData) return;
@@ -418,3 +422,11 @@ unitOptions.forEach(option => {
         displayHourlyForecast(selectedWeatherData, daySelect.value);
     });
 });
+
+
+
+const savedCity = localStorage.getItem("lastCity");
+
+if (savedCity) {
+    selectCity(JSON.parse(savedCity));
+}
