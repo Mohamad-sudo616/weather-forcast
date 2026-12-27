@@ -19,6 +19,7 @@ const weatherIconElement = document.querySelector(".weather-icon");
 const weatherDescriptionElement = document.querySelector(".weather-description");
 
 
+
 const forecastList = document.querySelector(".forecast-list");
 
 const hourlyList = document.querySelector(".hourly-list");
@@ -26,6 +27,15 @@ const hourlyList = document.querySelector(".hourly-list");
 const daySelect = document.querySelector(".day-select");
 
 let selectedWeatherData = null;
+
+const unitsBtn = document.querySelector(".units-btn");
+
+let isMetric = true;
+
+let selectedCity = null;
+
+const unitsDropdown = document.querySelector(".units-dropdown");
+const unitOptions = document.querySelectorAll(".unit-option");
 
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
@@ -102,6 +112,7 @@ async function selectCity(city) {
         );
 
         selectedWeatherData = weatherData;
+        selectedCity = city;
 
         displayCurrentWeather(city, weatherData);
         displayForecast(weatherData);
@@ -178,6 +189,34 @@ daySelect.addEventListener("change", () => {
 });
 
 
+unitsBtn.addEventListener("click", () => {
+
+    isMetric = !isMetric;
+
+    console.log("Metric mode:", isMetric);
+
+    if (!selectedWeatherData) {
+        return;
+    }
+
+    displayCurrentWeather(selectedCity, selectedWeatherData);
+
+    displayForecast(selectedWeatherData);
+
+    displayHourlyForecast(
+        selectedWeatherData,
+        daySelect.value
+    );
+
+
+});
+
+unitsBtn.addEventListener("click", () => {
+    unitsDropdown.classList.toggle("show");
+});
+
+
+
 function displayCurrentWeather(city, weatherData) {
 
     const current = weatherData.current;
@@ -185,16 +224,16 @@ function displayCurrentWeather(city, weatherData) {
     cityNameElement.textContent = city.name;
 
     temperatureElement.textContent =
-        `${Math.round(current.temperature_2m)}°`;
-
+    formatTemperature(current.temperature_2m);
+    
     feelsLikeElement.textContent =
-        `${Math.round(current.apparent_temperature)}°`;
+    formatTemperature(current.apparent_temperature);
 
     humidityElement.textContent =
         `${current.relative_humidity_2m}%`;
 
     windElement.textContent =
-        `${current.wind_speed_10m} km/h`;
+    formatWind(current.wind_speed_10m);
         
     precipitationElement.textContent =
         `${current.precipitation} mm`;
@@ -259,6 +298,28 @@ function getWeatherInfo(code) {
 
 
 
+function formatTemperature(value) {
+
+    if (isMetric) {
+        return `${Math.round(value)}°`;
+    }
+
+    return `${Math.round(value * 9 / 5 + 32)}°`;
+}
+
+
+function formatWind(value) {
+
+    if (isMetric) {
+        return `${value} km/h`;
+    }
+
+    return `${Math.round(value * 0.621371)} mph`;
+}
+
+
+
+
 
 function displayForecast(weatherData) {
 
@@ -282,10 +343,10 @@ function displayForecast(weatherData) {
             <span class="forecast-day">${dayName}</span>
             <span class="forecast-icon">${weatherInfo.icon}</span>
             <span class="forecast-high">
-                ${Math.round(daily.temperature_2m_max[index])}°
+                ${formatTemperature(daily.temperature_2m_max[index])}
             </span>
             <span class="forecast-low">
-                ${Math.round(daily.temperature_2m_min[index])}°
+                ${formatTemperature(daily.temperature_2m_min[index])}
             </span>
         `;
 
@@ -323,10 +384,26 @@ function displayHourlyForecast(weatherData, selectedDate) {
             <span class="hourly-icon">${weatherInfo.icon}</span>
             <span class="hourly-time">${hour}</span>
             <span class="hourly-temp">
-                ${Math.round(hourly.temperature_2m[index])}°
+                ${formatTemperature(hourly.temperature_2m[index])}
             </span>
         `;
 
         hourlyList.appendChild(hourlyItem);
     });
 }
+
+
+
+unitOptions.forEach(option => {
+    option.addEventListener("click", () => {
+        isMetric = option.dataset.unit === "metric";
+
+        unitsDropdown.classList.remove("show");
+
+        if (!selectedWeatherData) return;
+
+        displayCurrentWeather(selectedCity, selectedWeatherData);
+        displayForecast(selectedWeatherData);
+        displayHourlyForecast(selectedWeatherData, daySelect.value);
+    });
+});

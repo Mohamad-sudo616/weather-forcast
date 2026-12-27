@@ -275,6 +275,41 @@ body {
 
 
 
+.units-container {
+    position: relative;
+}
+
+.units-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: #25243b;
+    border-radius: 8px;
+    padding: 8px;
+    min-width: 120px;
+    z-index: 10;
+}
+
+.units-dropdown.show {
+    display: block;
+}
+
+.unit-option {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.unit-option:hover {
+    background: #393750;
+}
+
 
 
 .current-weather-card {

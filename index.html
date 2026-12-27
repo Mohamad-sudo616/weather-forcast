@@ -14,13 +14,23 @@
                 <div class="logo">
                         <span class="logo-icon">*</span>
                         <span class="logo-text">WEATHER NOW</span>
-
+                        
+                    </div>
+                    
+                    <div class="units-container">
                         <button class="units-btn">
-                                 ⚙ Units
-                                 <span>⌄</span>
+                            ⚙ Units <span>⌄</span>
                         </button>
-
-                </div>
+                    
+                        <div class="units-dropdown">
+                            <button class="unit-option" data-unit="metric">
+                                °C / km/h
+                            </button>
+                            <button class="unit-option" data-unit="imperial">
+                                °F / mph
+                            </button>
+                        </div>
+                    </div>
         </header>
 
         <main>
@@ -46,7 +56,6 @@
 
 <section class="dashboard-layout">
 
-    <!-- Left column -->
     <div class="left-column">
 
         <div class="current-weather-card">
@@ -98,7 +107,6 @@
 
         </div>
 
- <!-- 7 Day Forecast -->
 
 <div class="forecast-card">
 
@@ -161,7 +169,6 @@
     </div>
 
 
-    <!-- Right column -->
     <div class="hourly-card">
 
         <div class="hourly-header">
