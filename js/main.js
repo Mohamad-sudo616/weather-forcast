@@ -18,6 +18,7 @@ const weatherIconElement = document.querySelector(".weather-icon");
 
 const weatherDescriptionElement = document.querySelector(".weather-description");
 
+const dateElement = document.querySelector(".weather-location p");
 
 
 const forecastList = document.querySelector(".forecast-list");
@@ -220,6 +221,16 @@ unitsBtn.addEventListener("click", () => {
 function displayCurrentWeather(city, weatherData) {
 
     const current = weatherData.current;
+
+    const localDate = new Date(current.time);
+
+dateElement.textContent = localDate.toLocaleString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+});
 
     cityNameElement.textContent = city.name;
 
