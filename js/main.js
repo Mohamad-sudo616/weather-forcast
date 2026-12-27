@@ -38,6 +38,8 @@ let selectedCity = null;
 const unitsDropdown = document.querySelector(".units-dropdown");
 const unitOptions = document.querySelectorAll(".unit-option");
 
+const loadingMessage = document.querySelector(".loading-message");
+
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
     const response = await fetch(url);
@@ -105,13 +107,16 @@ async function selectCity(city) {
     searchInput.value = city.name;
     suggestionsList.style.display = "none";
 
- 
+    loadingMessage.textContent = "Loading weather...";
+
     try {
         const weatherData = await getWeather(
             city.latitude,
             city.longitude
+            
         );
-
+        loadingMessage.textContent = "";
+        
         selectedWeatherData = weatherData;
         selectedCity = city;
 
@@ -145,8 +150,11 @@ weatherData.daily.time.forEach(date => {
         console.log("Weather data:", weatherData);
 
     } catch (error) {
-        console.error("Weather error:", error);
-    }
+    console.error("Weather error:", error);
+
+    loadingMessage.textContent =
+        "Unable to load weather. Please try again.";
+}
 }
 
 /////////////////////////////////////////////////////

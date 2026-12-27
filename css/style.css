@@ -529,4 +529,11 @@ body {
 }
 
 
+.loading-message {
+    text-align: center;
+    color: #a5a5b9;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
 
