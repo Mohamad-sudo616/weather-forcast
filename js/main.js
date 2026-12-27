@@ -38,6 +38,10 @@ const unitOptions = document.querySelectorAll(".unit-option");
 
 const loadingMessage = document.querySelector(".loading-message");
 
+
+let selectedSuggestionIndex = -1;
+let currentSuggestions = [];
+
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
     const response = await fetch(url);
@@ -73,12 +77,15 @@ async function getCities(cityName) {
 function displaySuggestions(cities) {
     suggestionsList.innerHTML = "";
 
+    currentSuggestions = cities;
+    selectedSuggestionIndex = -1;
+
     if (cities.length === 0) {
         suggestionsList.style.display = "none";
         return;
     }
 
-    cities.forEach(city => {
+    cities.forEach((city, index) => {
         const item = document.createElement("div");
 
         item.classList.add("suggestion-item");
@@ -100,6 +107,57 @@ function displaySuggestions(cities) {
     suggestionsList.style.display = "block";
 }
 
+
+searchInput.addEventListener("keydown", (event) => {
+
+    const items = suggestionsList.querySelectorAll(".suggestion-item");
+
+    if (items.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+
+        event.preventDefault();
+
+        selectedSuggestionIndex++;
+
+        if (selectedSuggestionIndex >= items.length) {
+            selectedSuggestionIndex = 0;
+        }
+
+    } else if (event.key === "ArrowUp") {
+
+        event.preventDefault();
+
+        selectedSuggestionIndex--;
+
+        if (selectedSuggestionIndex < 0) {
+            selectedSuggestionIndex = items.length - 1;
+        }
+
+    } else if (event.key === "Enter") {
+
+        if (selectedSuggestionIndex !== -1) {
+            event.preventDefault();
+
+            selectCity(currentSuggestions[selectedSuggestionIndex]);
+        }
+
+    } else if (event.key === "Escape") {
+
+        suggestionsList.style.display = "none";
+        selectedSuggestionIndex = -1;
+
+        return;
+    }
+
+    items.forEach((item, index) => {
+        item.classList.toggle(
+            "active",
+            index === selectedSuggestionIndex
+        );
+    });
+
+});
 
 async function selectCity(city) {
     searchInput.value = city.name;
@@ -328,7 +386,7 @@ function getWeatherInfo(code) {
     }
 
     if (code >= 80 && code <= 82) {
-        return { icon: "🌦️", description: "Rain showers" };
+        return { icon: "icon-rain.webp", description: "Rain showers" };
     }
 
     if (code >= 85 && code <= 86) {
