@@ -22,6 +22,9 @@ const loadingMessage = document.querySelector(".loading-message");
 let selectedSuggestionIndex = -1;
 let currentSuggestions = [];
 
+let searchController = null;
+let weatherController = null;
+
 async function getWeather(latitude, longitude, signal) {
 
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
@@ -47,6 +50,20 @@ async function getCities(cityName, signal) {
     const data = await response.json();
 
     return data.results || [];
+}
+
+
+async function fetchCitySuggestions(cityName) {
+
+    searchController?.abort();
+
+    const controller = new AbortController();
+    searchController = controller;
+
+    return await getCities(
+        cityName,
+        controller.signal
+    );
 }
 //////////////////////////////////////
 
@@ -76,12 +93,14 @@ function displaySuggestions(cities) {
 
         item.classList.add("suggestion-item");
 
-        item.innerHTML = `
-            ${city.name}
-            <small>
-                ${city.admin1 || ""} ${city.country || ""}
-            </small>
-        `;
+        const cityTitle = document.createElement("span");
+cityTitle.textContent = city.name;
+
+const cityDetails = document.createElement("small");
+cityDetails.textContent =
+    `${city.admin1 || ""} ${city.country || ""}`;
+
+item.append(cityTitle, cityDetails);
 
         item.addEventListener("click", () => {
             selectCity(city);
@@ -165,6 +184,9 @@ searchInput.addEventListener("keydown", async (event) => {
 
 async function selectCity(city) {
 
+
+    searchController?.abort();
+
     suggestionsList.style.display = "none";
 
     currentSuggestions = [];
@@ -172,18 +194,28 @@ async function selectCity(city) {
 
     loadingMessage.textContent = "Loading weather...";
 
-    loadingMessage.textContent = "Loading weather...";
+    weatherController?.abort();
+
+    const controller = new AbortController();
+    weatherController = controller;
 
     try {
+
         const weatherData = await getWeather(
             city.latitude,
-            city.longitude
-            
+            city.longitude,
+            controller.signal
         );
+
+        // Ignore outdated requests
+        if (controller !== weatherController) {
+            return;
+        }
+
         loadingMessage.textContent = "";
 
         searchInput.value = city.name;
-        
+
         selectedWeatherData = weatherData;
         selectedCity = city;
 
@@ -192,39 +224,31 @@ async function selectCity(city) {
         displayCurrentWeather(city, weatherData);
         displayForecast(weatherData);
 
-        daySelect.innerHTML = "";
+        populateDaySelect(weatherData);
 
-weatherData.daily.time.forEach(date => {
-
-    const option = document.createElement("option");
-
-    option.value = date;
-
-    option.textContent = new Date(date).toLocaleDateString("en-US", {
-        weekday: "long"
-    });
-
-    daySelect.appendChild(option);
-
-});
-
-        const today = weatherData.current.time.split("T")[0];
-
-        daySelect.value = today;
-
-        displayHourlyForecast(weatherData, today);
-
-        console.log("Weather data:", weatherData);
+        displayHourlyForecast(
+            weatherData,
+            daySelect.value
+        );
 
     } catch (error) {
 
-    console.error("Weather error:", error);
+        if (error.name === "AbortError") {
+            return;
+        }
 
-    showCityError(
-        "Unable to load weather",
-        "Something went wrong while fetching weather data. Please try again."
-    );
-}
+        if (controller !== weatherController) {
+            return;
+        }
+
+        console.error("Weather error:", error);
+
+        showCityError(
+            "Unable to load weather",
+            "Something went wrong while fetching weather data. Please try again.",
+            () => selectCity(city)
+        );
+    }
 }
 
 
@@ -280,6 +304,7 @@ searchInput.addEventListener("input", () => {
     const cityName = searchInput.value.trim();
 
     clearTimeout(searchTimeout);
+    searchController?.abort();
 
     currentSuggestions = [];
     selectedSuggestionIndex = -1;
@@ -308,7 +333,7 @@ searchInput.addEventListener("input", () => {
 
         try {
 
-            const cities = await getCities(cityName);
+            const cities = await fetchCitySuggestions(cityName);
 
             if (searchInput.value.trim() !== cityName) {
                 return;
@@ -318,14 +343,18 @@ searchInput.addEventListener("input", () => {
 
         } catch (error) {
 
-            console.error("City search error:", error);
+    if (error.name === "AbortError") {
+        return;
+    }
 
-            if (searchInput.value.trim() !== cityName) {
-                return;
-            }
+    console.error("City search error:", error);
 
-            suggestionsList.style.display = "none";
-        }
+    if (searchInput.value.trim() !== cityName) {
+        return;
+    }
+
+    suggestionsList.style.display = "none";
+}
 
     }, 400);
 
@@ -335,6 +364,7 @@ searchInput.addEventListener("input", () => {
 async function searchCity() {
 
     clearTimeout(searchTimeout);
+    searchController?.abort();
 
     const cityName = searchInput.value.trim();
 
@@ -349,7 +379,7 @@ async function searchCity() {
 
     try {
 
-        const cities = await getCities(cityName);
+        const cities = await fetchCitySuggestions(cityName);
 
         if (searchInput.value.trim() !== cityName) {
             return;
@@ -376,9 +406,14 @@ if (!exactMatch) {
     return;
 }
 
-selectCity(exactMatch);
+
+await selectCity(exactMatch);
 
     } catch (error) {
+
+    if (error.name === "AbortError") {
+        return;
+    }
 
     console.error("City search error:", error);
 
@@ -658,6 +693,31 @@ const savedCity = localStorage.getItem("lastCity");
 
 if (savedCity) {
     selectCity(JSON.parse(savedCity));
+}
+
+
+function populateDaySelect(weatherData) {
+
+    daySelect.innerHTML = "";
+
+    weatherData.daily.time.forEach(date => {
+
+        const option = document.createElement("option");
+
+        option.value = date;
+
+        option.textContent = new Date(date).toLocaleDateString(
+            "en-US",
+            { weekday: "long" }
+        );
+
+        daySelect.appendChild(option);
+
+    });
+
+    const today = weatherData.current.time.split("T")[0];
+
+    daySelect.value = today;
 }
 
 
