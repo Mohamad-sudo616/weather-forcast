@@ -195,19 +195,46 @@ body {
 /* Day dropdown */
 
 .day-select {
+    appearance: none;
+    -webkit-appearance: none;
+
     background-color: #393956;
     color: white;
 
-    border: none;
-    border-radius: 5px;
+    border: 1px solid #49496b;
+    border-radius: 8px;
 
-    padding: 7px 10px;
-    font-size: 11px;
+    padding: 9px 35px 9px 14px;
 
-    outline: none;
+    font-size: 12px;
+    font-weight: 500;
+
     cursor: pointer;
+    outline: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px;
+
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
 }
 
+.day-select:hover {
+    background-color: #49496b;
+    border-color: #62628a;
+}
+
+.day-select:focus-visible {
+    border-color: #5968e8;
+}
+
+.day-select option {
+    background-color: #393956;
+    color: white;
+}
 /* Hourly list */
 
 .hourly-list {
@@ -469,6 +496,50 @@ body {
     margin-left: 6px;
 }
 
+.no-match {
+    padding: 12px 15px;
+    color: #a0a0b8;
+    font-size: 13px;
+    cursor: default;
+}
+
+
+.error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 40px 20px;
+    color: white;
+}
+
+.error-container h2 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.error-container p {
+    color: #a0a0b8;
+    font-size: 14px;
+}
+
+.retry-btn {
+    background-color: #5968e8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.retry-btn:hover {
+    background-color: #4857d5;
+}
+
 @media (max-width: 600px) {
 
 
@@ -544,6 +615,11 @@ body {
 
 .forecast-item {
     padding: 10px;
+}
+.day-select {
+    padding: 7px 30px 7px 10px;
+    font-size: 11px;
+    background-position: right 10px center;
 }
 
 }

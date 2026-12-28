@@ -1,44 +1,24 @@
 const searchInput = document.querySelector(".search-input");
 const searchBtn = document.querySelector(".search-btn");
 const suggestionsList = document.querySelector(".suggestions-list");
-
 const cityNameElement = document.querySelector(".weather-location h2");
-
 const temperatureElement = document.querySelector(".weather-temperature h1");
-
 const feelsLikeElement = document.querySelector(".detail-card:nth-child(1) h3");
-
 const humidityElement = document.querySelector(".detail-card:nth-child(2) h3");
-
 const windElement = document.querySelector(".detail-card:nth-child(3) h3");
-
 const precipitationElement = document.querySelector(".detail-card:nth-child(4) h3");
-
 const weatherIconElement = document.querySelector(".weather-icon");
-
 const dateElement = document.querySelector(".weather-location p");
-
-
 const forecastList = document.querySelector(".forecast-list");
-
 const hourlyList = document.querySelector(".hourly-list");
-
 const daySelect = document.querySelector(".day-select");
-
 let selectedWeatherData = null;
-
 const unitsBtn = document.querySelector(".units-btn");
-
 let isMetric = localStorage.getItem("isMetric") !== "false";
-
 let selectedCity = null;
-
 const unitsDropdown = document.querySelector(".units-dropdown");
 const unitOptions = document.querySelectorAll(".unit-option");
-
 const loadingMessage = document.querySelector(".loading-message");
-
-
 let selectedSuggestionIndex = -1;
 let currentSuggestions = [];
 
@@ -54,8 +34,6 @@ async function getWeather(latitude, longitude) {
 
     return data;
 }
-
-
 async function getCities(cityName) {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=en&format=json`;
 
@@ -69,23 +47,30 @@ async function getCities(cityName) {
 
     return data.results || [];
 }
-
-
-
 //////////////////////////////////////
 
 function displaySuggestions(cities) {
+
     suggestionsList.innerHTML = "";
 
     currentSuggestions = cities;
     selectedSuggestionIndex = -1;
 
     if (cities.length === 0) {
-        suggestionsList.style.display = "none";
+
+        suggestionsList.innerHTML = `
+            <div class="no-match">
+                No matching city found
+            </div>
+        `;
+
+        suggestionsList.style.display = "block";
+
         return;
     }
 
-    cities.forEach((city, index) => {
+    cities.forEach((city) => {
+
         const item = document.createElement("div");
 
         item.classList.add("suggestion-item");
@@ -108,9 +93,40 @@ function displaySuggestions(cities) {
 }
 
 
-searchInput.addEventListener("keydown", (event) => {
+searchInput.addEventListener("keydown", async (event) => {
 
-    const items = suggestionsList.querySelectorAll(".suggestion-item");
+    const items =
+        suggestionsList.querySelectorAll(".suggestion-item");
+
+    if (event.key === "Escape") {
+
+        suggestionsList.style.display = "none";
+        selectedSuggestionIndex = -1;
+
+        return;
+    }
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        // User selected a suggestion using arrow keys
+        if (
+            selectedSuggestionIndex !== -1 &&
+            currentSuggestions[selectedSuggestionIndex]
+        ) {
+            selectCity(
+                currentSuggestions[selectedSuggestionIndex]
+            );
+
+            return;
+        }
+
+        // Otherwise perform a normal search
+        await searchCity();
+
+        return;
+    }
 
     if (items.length === 0) return;
 
@@ -133,35 +149,27 @@ searchInput.addEventListener("keydown", (event) => {
         if (selectedSuggestionIndex < 0) {
             selectedSuggestionIndex = items.length - 1;
         }
-
-    } else if (event.key === "Enter") {
-
-        if (selectedSuggestionIndex !== -1) {
-            event.preventDefault();
-
-            selectCity(currentSuggestions[selectedSuggestionIndex]);
-        }
-
-    } else if (event.key === "Escape") {
-
-        suggestionsList.style.display = "none";
-        selectedSuggestionIndex = -1;
-
-        return;
     }
 
     items.forEach((item, index) => {
+
         item.classList.toggle(
             "active",
             index === selectedSuggestionIndex
         );
+
     });
 
 });
 
 async function selectCity(city) {
-    searchInput.value = city.name;
+
     suggestionsList.style.display = "none";
+
+    currentSuggestions = [];
+    selectedSuggestionIndex = -1;
+
+    loadingMessage.textContent = "Loading weather...";
 
     loadingMessage.textContent = "Loading weather...";
 
@@ -172,6 +180,8 @@ async function selectCity(city) {
             
         );
         loadingMessage.textContent = "";
+
+        searchInput.value = city.name;
         
         selectedWeatherData = weatherData;
         selectedCity = city;
@@ -206,86 +216,182 @@ weatherData.daily.time.forEach(date => {
         console.log("Weather data:", weatherData);
 
     } catch (error) {
+
     console.error("Weather error:", error);
 
-    loadingMessage.textContent =
-        "Unable to load weather. Please try again.";
+    showCityError(
+        "Unable to load weather",
+        "Something went wrong while fetching weather data. Please try again."
+    );
 }
+}
+
+
+
+function showCityError(
+    title = "City not found",
+    message = "We couldn't find a matching city."
+) {
+
+    suggestionsList.style.display = "none";
+
+    currentSuggestions = [];
+    selectedSuggestionIndex = -1;
+
+    loadingMessage.innerHTML = `
+        <div class="error-container">
+
+            <h2>${title}</h2>
+
+            <p>${message}</p>
+
+            <button type="button" class="retry-btn">
+                Retry
+            </button>
+
+        </div>
+    `;
+
+    const retryBtn =
+        loadingMessage.querySelector(".retry-btn");
+
+    retryBtn.addEventListener("click", () => {
+
+        searchInput.value = "";
+
+        loadingMessage.innerHTML = "";
+
+        suggestionsList.innerHTML = "";
+        suggestionsList.style.display = "none";
+
+        currentSuggestions = [];
+        selectedSuggestionIndex = -1;
+
+        searchInput.focus();
+    });
 }
 
 /////////////////////////////////////////////////////
 
-
 let searchTimeout;
 
 searchInput.addEventListener("input", () => {
+
     const cityName = searchInput.value.trim();
-
-    
-
-
-    const error = validateCityInput(searchInput.value);
-
-if (error) {
-    loadingMessage.textContent = error;
-    suggestionsList.style.display = "none";
-    return;
-}
-
-loadingMessage.textContent = "";
 
     clearTimeout(searchTimeout);
 
+    currentSuggestions = [];
+    selectedSuggestionIndex = -1;
+
+    suggestionsList.innerHTML = "";
+    suggestionsList.style.display = "none";
+
+    loadingMessage.innerHTML = "";
+
+    if (cityName === "") {
+        return;
+    }
+
+    const error = validateCityInput(cityName);
+
+    if (error) {
+        loadingMessage.textContent = error;
+        return;
+    }
+
     if (cityName.length < 2) {
-        suggestionsList.style.display = "none";
         return;
     }
 
     searchTimeout = setTimeout(async () => {
+
         try {
+
             const cities = await getCities(cityName);
+
+            if (searchInput.value.trim() !== cityName) {
+                return;
+            }
 
             displaySuggestions(cities);
 
         } catch (error) {
+
             console.error("City search error:", error);
+
+            if (searchInput.value.trim() !== cityName) {
+                return;
+            }
+
             suggestionsList.style.display = "none";
         }
+
     }, 400);
+
 });
 
 
+async function searchCity() {
 
+    clearTimeout(searchTimeout);
 
+    const cityName = searchInput.value.trim();
 
-searchBtn.addEventListener("click", async () => {
-    const error = validateCityInput(searchInput.value);
+    const error = validateCityInput(cityName);
 
     if (error) {
-        loadingMessage.textContent = error;
-        suggestionsList.style.display = "none";
+        showCityError("Invalid city name", error);
         return;
     }
 
-    loadingMessage.textContent = "";
+    loadingMessage.textContent = "Searching...";
 
     try {
-        const cities = await getCities(searchInput.value.trim());
 
-        if (cities.length === 0) {
-            loadingMessage.textContent = "City not found. Try another name.";
+        const cities = await getCities(cityName);
+
+        if (searchInput.value.trim() !== cityName) {
             return;
         }
 
-        selectCity(cities[0]);
+        if (cities.length === 0) {
+    showCityError(
+        "City not found",
+        "We couldn't find a matching city. Check the spelling and try again."
+    );
+    return;
+}
+
+// Check whether the typed name exactly matches a city
+const exactMatch = cities.find(city =>
+    city.name.toLowerCase() === cityName.toLowerCase()
+);
+
+if (!exactMatch) {
+    showCityError(
+        "City not found",
+        "No exact city match found. Please select a city from the suggestions."
+    );
+    return;
+}
+
+selectCity(exactMatch);
 
     } catch (error) {
-        loadingMessage.textContent = "Unable to search. Please try again.";
+
+        console.error("City search error:", error);
+
+        showCityError(
+            "Something went wrong",
+            "Unable to search for cities. Please try again."
+        );
     }
-});
+}
 
 
 
+searchBtn.addEventListener("click", searchCity);
 
 
 
@@ -536,6 +642,7 @@ if (savedCity) {
 
 
 function validateCityInput(value) {
+
     const city = value.trim();
 
     if (city === "") {
@@ -546,15 +653,15 @@ function validateCityInput(value) {
         return "Please enter a city name, not numbers.";
     }
 
-    const validCharacters = /^[\p{L}\p{M}\s.'’-]+$/u;
+    const validCharacters =
+        /^[\p{L}\p{M}]+(?:[\s.'’-]+[\p{L}\p{M}]+)*$/u;
 
     if (!validCharacters.test(city)) {
-        return "Special symbols are not allowed.";
+        return "Please enter a valid city name.";
     }
 
     return null;
 }
-
 console.log(validateCityInput("London"));
 console.log(validateCityInput("12345"));
 console.log(validateCityInput("London @#$"));
