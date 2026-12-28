@@ -22,22 +22,23 @@ const loadingMessage = document.querySelector(".loading-message");
 let selectedSuggestionIndex = -1;
 let currentSuggestions = [];
 
-async function getWeather(latitude, longitude) {
+async function getWeather(latitude, longitude, signal) {
+
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
-    const response = await fetch(url);
+
+    const response = await fetch(url, { signal });
 
     if (!response.ok) {
         throw new Error("Unable to fetch weather data");
     }
 
-    const data = await response.json();
-
-    return data;
+    return await response.json();
 }
-async function getCities(cityName) {
+async function getCities(cityName, signal) {
+
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=en&format=json`;
 
-    const response = await fetch(url);
+    const response = await fetch(url, { signal });
 
     if (!response.ok) {
         throw new Error("Unable to search for cities");
@@ -227,10 +228,10 @@ weatherData.daily.time.forEach(date => {
 }
 
 
-
 function showCityError(
     title = "City not found",
-    message = "We couldn't find a matching city."
+    message = "We couldn't find a matching city.",
+    retryAction = null
 ) {
 
     suggestionsList.style.display = "none";
@@ -257,19 +258,18 @@ function showCityError(
 
     retryBtn.addEventListener("click", () => {
 
-        searchInput.value = "";
-
         loadingMessage.innerHTML = "";
 
-        suggestionsList.innerHTML = "";
-        suggestionsList.style.display = "none";
-
-        currentSuggestions = [];
-        selectedSuggestionIndex = -1;
-
-        searchInput.focus();
+        if (retryAction) {
+            retryAction();
+        } else {
+            searchInput.value = "";
+            searchInput.focus();
+        }
     });
 }
+
+
 
 /////////////////////////////////////////////////////
 
@@ -380,13 +380,14 @@ selectCity(exactMatch);
 
     } catch (error) {
 
-        console.error("City search error:", error);
+    console.error("City search error:", error);
 
-        showCityError(
-            "Something went wrong",
-            "Unable to search for cities. Please try again."
-        );
-    }
+    showCityError(
+        "Connection error",
+        "Unable to connect to the server. Please check your internet connection and try again.",
+        searchCity
+    );
+}
 }
 
 
@@ -630,6 +631,25 @@ unitOptions.forEach(option => {
         displayForecast(selectedWeatherData);
         displayHourlyForecast(selectedWeatherData, daySelect.value);
     });
+});
+
+
+
+
+window.addEventListener("offline", () => {
+
+    showCityError(
+        "You're offline",
+        "Please check your internet connection and try again.",
+        searchCity
+    );
+
+});
+
+window.addEventListener("online", () => {
+
+    loadingMessage.innerHTML = "";
+
 });
 
 
