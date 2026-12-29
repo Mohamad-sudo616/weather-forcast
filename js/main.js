@@ -54,7 +54,7 @@ async function getCities(cityName, signal) {
 
 
 async function fetchCitySuggestions(cityName) {
-    searchController?.abort();
+    abortRequest(searchController);
     const controller = new AbortController();
     searchController = controller;
     return await getCities(
@@ -155,12 +155,12 @@ searchInput.addEventListener("keydown", async (event) => {
 });
 ///////////
 async function selectCity(city) {
-    searchController?.abort();
+    abortRequest(searchController);
     suggestionsList.style.display = "none";
     currentSuggestions = [];
     selectedSuggestionIndex = -1;
     loadingMessage.textContent = "Loading weather...";
-    weatherController?.abort();
+    abortRequest(weatherController);
     const controller = new AbortController();
     weatherController = controller;
 
@@ -249,7 +249,7 @@ searchInput.addEventListener("input", () => {
     const cityName = searchInput.value.trim();
 
     clearTimeout(searchTimeout);
-    searchController?.abort();
+    abortRequest(searchController);
 
     currentSuggestions = [];
     selectedSuggestionIndex = -1;
@@ -307,7 +307,7 @@ searchInput.addEventListener("input", () => {
 //////////
 async function searchCity() {
     clearTimeout(searchTimeout);
-    searchController?.abort();
+    abortRequest(searchController);
     const cityName = searchInput.value.trim();
     const error = validateCityInput(cityName);
 if (error) {
@@ -432,6 +432,43 @@ function getWeatherInfo(code) {
         return { icon: "🌡️", description: "Unknown" };
 
 }
+
+function createWeatherIcon(weatherInfo, className) {
+    const icon = document.createElement("span");
+
+    icon.classList.add(className);
+
+    const img = document.createElement("img");
+    img.src = `images/${weatherInfo.icon}`;
+    img.alt = weatherInfo.description;
+
+    icon.appendChild(img);
+
+    return icon;
+}
+
+function createWeatherItem(className) {
+    const item = document.createElement("div");
+    item.classList.add(className);
+
+    return item;
+}
+function refreshWeatherDisplay() {
+    if (!selectedWeatherData) return;
+
+    displayCurrentWeather(selectedCity, selectedWeatherData);
+    displayForecast(selectedWeatherData);
+    displayHourlyForecast(selectedWeatherData, daySelect.value);
+}
+
+
+
+function abortRequest(controller) {
+    if (controller) {
+        controller.abort();
+    }
+}
+
 ///
 //فرمول از هوش مصنوعی
 function formatTemperature(value) {
@@ -455,18 +492,23 @@ function displayForecast(weatherData) {
             weekday: "short"
         });
 const weatherInfo = getWeatherInfo(daily.weather_code[index]);
-const forecastItem = document.createElement("div");
-forecastItem.classList.add("forecast-item");
-forecastItem.innerHTML = `<span class="forecast-day">${dayName}</span>
-<span class="forecast-icon">
-<img src="images/${weatherInfo.icon}" alt="${weatherInfo.description}">
-</span>
-<span class="forecast-high">
-${formatTemperature(daily.temperature_2m_max[index])}
-</span>
-<span class="forecast-low">
-${formatTemperature(daily.temperature_2m_min[index])}
-</span>`;
+const forecastItem = createWeatherItem("forecast-item");
+
+forecastItem.innerHTML = `
+    <span class="forecast-day">${dayName}</span>
+    <span class="forecast-high">
+        ${formatTemperature(daily.temperature_2m_max[index])}
+    </span>
+    <span class="forecast-low">
+        ${formatTemperature(daily.temperature_2m_min[index])}
+    </span>
+`;
+
+const icon = createWeatherIcon(weatherInfo, "forecast-icon");
+
+forecastItem.querySelector(".forecast-day").after(icon);
+
+forecastList.appendChild(forecastItem);
         forecastList.appendChild(forecastItem);
     });
 }
@@ -486,23 +528,28 @@ if (hourNumber < 15 || hourNumber > 22) {
     return;
 }
 
+
+
+
 const weatherInfo = getWeatherInfo(hourly.weather_code[index]);
 
         const hour = new Date(time).toLocaleTimeString("en-US", {
             hour: "numeric",
             hour12: true
         });
-const hourlyItem = document.createElement("div");
-hourlyItem.classList.add("hourly-item");
+const hourlyItem = createWeatherItem("hourly-item");
         hourlyItem.innerHTML = `
-<span class="hourly-icon">
-    <img src="images/${weatherInfo.icon}" alt="${weatherInfo.description}">
-</span>
-            <span class="hourly-time">${hour}</span>
-            <span class="hourly-temp">
-                ${formatTemperature(hourly.temperature_2m[index])}
-            </span>
-        `;
+    <span class="hourly-time">${hour}</span>
+    <span class="hourly-temp">
+        ${formatTemperature(hourly.temperature_2m[index])}
+    </span>
+`;
+
+const icon = createWeatherIcon(weatherInfo, "hourly-icon");
+
+hourlyItem.prepend(icon);
+
+hourlyList.appendChild(hourlyItem);
 
         hourlyList.appendChild(hourlyItem);
     });
@@ -516,11 +563,7 @@ unitOptions.forEach(option => {
 
         unitsDropdown.classList.remove("show");
 
-        if (!selectedWeatherData) return;
-
-        displayCurrentWeather(selectedCity, selectedWeatherData);
-        displayForecast(selectedWeatherData);
-        displayHourlyForecast(selectedWeatherData, daySelect.value);
+        refreshWeatherDisplay();
     });
 });
 /////
