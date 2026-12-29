@@ -11,16 +11,11 @@
     font-weight: 400;
     font-style: normal;
 }
-
-
 body {
     background-color: #050522;
     color: white;
     padding: 30px;
 }
-
-
-
 .header{
     display: flex;
     justify-content: space-between;
@@ -28,39 +23,24 @@ body {
     max-width: 1100px;
     margin: 0 auto;
 }
-
-
-
 .logo {
     display: flex;
     align-items: center;
     gap: 8px;
     
 }
-
 .logo-icon{
     color: orange;
     font-size: 24px;
 }
-
-
 .logo-icon{
     font-size: 16px;
     font-weight: b;
 }
-
-
-
-
-
-
-
-
 .main-content{
     max-width: 1100px;
     margin: 40px auto 0;
 }
-
 .main-heading{
     text-align: center;
     font-size: 42px;
@@ -68,15 +48,12 @@ body {
     margin-bottom: 28px;
     color: #f5f5ff;
 }
-
 .search-container{
     display: flex;
     justify-content: center;
     align-items: center;
     gap:10px;
 }
-
-
 .search-input{
     width: 390px;
     padding: 13px 15px;
@@ -91,17 +68,12 @@ body {
     outline: none;
     font-size: 13px;
 }
-
 .search-input::placeholder {
     color: #a5a5b9;
 }
-
-
 .search-input:focus {
     border-color: #5968e8;
 }
-
-
 .search-btn{
     padding: 12px 20px ;
 
@@ -116,21 +88,9 @@ body {
 
     transition: background-color 0.3 ease;
 }
-
 .search-btn:hover {
     background-color: #6878f5;
 }
-
-
-
-
-
-
-
-
-
-
-/* Main dashboard layout */
 
 .dashboard-layout {
     max-width: 1100px;
@@ -143,17 +103,11 @@ body {
     align-items: start;
 }
 
-/* Left column */
-
 .left-column {
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
-
-
-
-/* Hourly forecast card */
 
 .hourly-card {
     background-color: #252542;
@@ -165,7 +119,6 @@ body {
     color: white;
 }
 
-/* Hourly header */
 
 .hourly-header {
     display: flex;
@@ -179,9 +132,6 @@ body {
     font-size: 18px;
     font-weight: 600;
 }
-
-/* Day dropdown */
-
 .day-select {
     appearance: none;
     -webkit-appearance: none;
@@ -223,15 +173,12 @@ body {
     background-color: #393956;
     color: white;
 }
-/* Hourly list */
 
 .hourly-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
-
-/* Individual hourly row */
 
 .hourly-item {
     display: flex;
@@ -245,22 +192,15 @@ body {
     gap: 10px;
 }
 
-/* Weather icon */
-
 .hourly-icon {
     font-size: 15px;
     width: 20px;
     text-align: center;
 }
-
-/* Time */
-
 .hourly-time {
     font-size: 12px;
     color: #eeeeff;
 }
-
-/* Temperature */
 
 .hourly-temp {
     font-size: 12px;
@@ -268,14 +208,6 @@ body {
 
     margin-left: auto;
 }
-
-
-
-
-
-
-/* Units button container */
-
 .units-container {
     position: relative;
     display: flex;
@@ -285,8 +217,6 @@ body {
     transform: translateY(-40px);
 
 }
-
-/* Units button */
 
 .units-btn {
     display: flex;
@@ -315,8 +245,7 @@ body {
     border-color: #5968e8;
 }
 
-/* Units dropdown */
-
+/* ai help */
 .units-dropdown {
     display: none;
 
@@ -362,12 +291,6 @@ body {
     background-color: #393956;
 }
 
-
-
-
-
-
-
 .current-weather-card {
     width:100%;
     min-height: 230px;  
@@ -382,46 +305,33 @@ body {
         align-items: center;
         color: white;
 }
-
-
-
 .weater-location h2 {
     font-size: 20px;
     margin-bottom: 8px;
 }
-
 .weather-location p {
     font-size: 18px;
     color: #c9cbff;
 }
-
 .weather-temperature {
     display: flex;
     align-items: center;
     gap: 20px;
 }
-
 .weater-icon{
     font-size: 48px;
     color: #ffd43b;
 }
-
 .weather-temperature h1 {
     font-size: 70px;
     font-weight: 600;
 }
-
-
-
-
 .weather-details{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 17px;
 
 }
-
-
 .detail-card{
     background-color: #252542;
     border: 1px solid #343451;
@@ -430,122 +340,89 @@ body {
     padding: 17px 12px;
     min-height: 75px;
 }
-
-
 .detail-card p{
     color: #b9b9d0;
 
     font-size: 12px;
     margin-bottom: 10px;
 }
-
 .detail-card{
     color: #ffffff;
     font-size: 18px;
     font-weight: 500;
 }
-
-
-
-
 .forecast-title {
     margin-top: 14px;
     font-size: 18px;
 }
-
 .forecast-list {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 10px;
     margin-top: 20px;
 }
-
-
 .forecast-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 12px;
-
     background-color: #33334F;
     padding: 15px 8px;
     border-radius: 12px;
 }
 
-
 .forecast-day {
     font-size: 12px;
     color: #eeeeff;
 }
-
-
 .forecast-icon {
     font-size: 22px;
 }
-
-
 .forecast-high {
     font-size: 13px;
     font-weight: 600;
     color: white;
 }
-
-
 .forecast-low {
     font-size: 12px;
     color: #9999b5;
 }
-
-
-
 .search-container{
     position: relative;
 }
-
 .suggestions-list {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
     width: 100%;
-
     background-color: #25253f;
     border-radius: 10px;
-
     max-height: 250px;
     overflow-y: auto;
-
     z-index: 100;
-
     display: none;
 }
-
 .suggestion-item {
     padding: 12px 16px;
     color: white;
     cursor: pointer;
 }
-
 .suggestion-item:hover,
 .suggestion-item.active {
     background-color: #383858;
     color: white;
 }
-
 .suggestion-item small {
     color: #aaaac0;
     margin-left: 6px;
 }
-
 .no-match {
     padding: 12px 15px;
     color: #a0a0b8;
     font-size: 13px;
     cursor: default;
 }
-
-
 .error-container {
     display: flex;
     flex-direction: column;
@@ -556,17 +433,14 @@ body {
     padding: 40px 20px;
     color: white;
 }
-
 .error-container h2 {
     font-size: 22px;
     font-weight: 600;
 }
-
 .error-container p {
     color: #a0a0b8;
     font-size: 14px;
 }
-
 .retry-btn {
     background-color: #5968e8;
     color: white;
@@ -581,14 +455,6 @@ body {
 .retry-btn:hover {
     background-color: #4857d5;
 }
-
-
-
-/* =========================
-   Tablet Responsive
-   601px - 1024px
-========================= */
-
 @media (min-width: 601px) and (max-width: 1024px) {
 
     body {
@@ -608,9 +474,6 @@ body {
     .main-heading {
         font-size: 34px;
     }
-
-    /* Dashboard */
-
     .dashboard-layout {
         grid-template-columns: 1.4fr 1fr;
         gap: 16px;
@@ -620,7 +483,6 @@ body {
         gap: 14px;
     }
 
-    /* Current weather */
 
     .current-weather-card {
         padding: 22px;
@@ -649,8 +511,6 @@ body {
         font-size: 54px;
     }
 
-    /* Weather details */
-
     .weather-details {
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
@@ -662,8 +522,6 @@ body {
         min-height: 80px;
     }
 
-    /* Weekly forecast */
-
     .forecast-list {
         grid-template-columns: repeat(4, 1fr);
         gap: 10px;
@@ -673,8 +531,6 @@ body {
         padding: 12px 6px;
         gap: 10px;
     }
-
-    /* Hourly forecast */
 
     .hourly-card {
         padding: 13px;
@@ -692,15 +548,11 @@ body {
         padding: 8px 30px 8px 10px;
     }
 
-    /* Search */
-
     .search-input {
         width: 340px;
     }
 
 }
-
-/* Small tablets */
 
 @media (min-width: 601px) and (max-width: 768px) {
 
@@ -717,8 +569,6 @@ body {
     }
 
 }
-
-
 
 @media (max-width: 600px) {
 
