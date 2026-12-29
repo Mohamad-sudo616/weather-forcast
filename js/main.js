@@ -508,7 +508,6 @@ const icon = createWeatherIcon(weatherInfo, "forecast-icon");
 
 forecastItem.querySelector(".forecast-day").after(icon);
 
-forecastList.appendChild(forecastItem);
         forecastList.appendChild(forecastItem);
     });
 }
