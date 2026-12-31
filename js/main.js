@@ -63,6 +63,18 @@ async function fetchCitySuggestions(cityName) {
     );
 }
 //////////////////////////////////////////////////////
+function showInputError(title, message) {
+    loadingMessage.innerHTML = `
+        <div class="input-error">
+            <span class="input-error-icon">!</span>
+            <div class="input-error-content">
+                <strong>${title}</strong>
+                <p>${message}</p>
+            </div>
+        </div>
+    `;
+}
+
 
 function displaySuggestions(cities) {
     suggestionsList.innerHTML = "";
@@ -70,10 +82,15 @@ function displaySuggestions(cities) {
     selectedSuggestionIndex = -1;
 
     if (cities.length === 0) {
-        suggestionsList.innerHTML = `<div class="no-match">No matching city found</div>`;
-        suggestionsList.style.display = "block";
-        return;
-    }
+    suggestionsList.style.display = "none";
+
+    showInputError(
+        "No matching city",
+        "Check the spelling and try again."
+    );
+
+    return;
+}
 
     cities.forEach((city) => {
         const item = document.createElement("div");
@@ -214,18 +231,16 @@ function showCityError(
     retryAction = null
 ) {
     
-suggestionsList.style.display = "none";
-currentSuggestions = [];
-selectedSuggestionIndex = -1;
 loadingMessage.innerHTML = `
-<div class="error-container">
-<h2>${title}</h2>
-<p>${message}</p>
-<button type="button" class="retry-btn">
-Retry
-</button>
- </div>
- `;
+    <div class="error-container">
+        <span class="error-icon">!</span>
+        <h2>${title}</h2>
+        <p>${message}</p>
+        <button type="button" class="retry-btn">
+            Retry
+        </button>
+    </div>
+`;
 
 const retryBtn =
 loadingMessage.querySelector(".retry-btn");
@@ -266,9 +281,9 @@ searchInput.addEventListener("input", () => {
     const error = validateCityInput(cityName);
 
     if (error) {
-        loadingMessage.textContent = error;
-        return;
-    }
+    showInputError("Invalid input", error);
+    return;
+}
 
     if (cityName.length < 2) {
         return;

@@ -430,38 +430,61 @@ header {
     font-size: 13px;
     cursor: default;
 }
+
+
 .error-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 12px;
-    padding: 40px 20px;
+    gap: 15px;
+
+    width: 100%;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 35px 25px;
+
+    background-color: #2d1b35;
+    border: 1px solid #e45c73;
+    border-radius: 14px;
+
     color: white;
+
+    box-shadow: 0 0 20px rgba(228, 92, 115, 0.15);
 }
+
 .error-container h2 {
-    font-size: 22px;
-    font-weight: 600;
+    color: #ff7188;
+    font-size: 24px;
+    font-weight: 700;
 }
+
 .error-container p {
-    color: #a0a0b8;
-    font-size: 14px;
+    color: #e4cbd4;
+    font-size: 15px;
+    line-height: 1.6;
 }
+
 .retry-btn {
-    background-color: #5968e8;
+    background-color: #e45c73;
     color: white;
+
     border: none;
     border-radius: 8px;
-    padding: 10px 24px;
-    font-size: 14px;
+    padding: 12px 28px;
+
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
+
     transition: background-color 0.2s ease;
 }
 
 .retry-btn:hover {
-    background-color: #4857d5;
+    background-color: #ff7188;
 }
+
 @media (min-width: 601px) and (max-width: 1024px) {
 
     body {
@@ -696,3 +719,119 @@ header {
 }
 
 
+.loading-message .error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 30px 20px;
+    color: #ff6b6b;
+}
+
+.loading-message .error-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #ff6b6b;
+    border-radius: 50%;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.loading-message .error-container h2 {
+    color: #ff6b6b;
+    font-size: 22px;
+    margin: 0;
+}
+
+.loading-message .error-container p {
+    color: #ff6b6b;
+    font-size: 15px;
+    margin: 0;
+}
+
+.loading-message .retry-btn {
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: background-color 0.2s;
+}
+
+.loading-message .retry-btn:hover {
+    background-color: #e05252;
+}
+
+.input-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    margin-top: 8px;
+
+    background: rgba(251, 113, 133, 0.08);
+    border: 1px solid rgba(251, 113, 133, 0.25);
+    border-radius: 8px;
+
+    text-align: left;
+    animation: inputErrorAppear 0.25s ease;
+}
+
+.input-error-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 22px;
+    height: 22px;
+
+    border: 1.5px solid #fb7185;
+    border-radius: 50%;
+
+    color: #fb7185;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.input-error-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.input-error-content strong {
+    color: #fb7185;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.input-error-content p {
+    color: #d6a5b2;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+@keyframes inputErrorAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
