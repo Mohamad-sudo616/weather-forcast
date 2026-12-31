@@ -296,18 +296,21 @@ header {
 }
 
 .current-weather-card {
-    width:100%;
-    min-height: 230px;  
-    background: linear-gradient(        120deg,
-        #4149d5,
-        #3426a9);
+    width: 100%;
+    min-height: 230px;
 
-        border-radius: 12px;
-        padding: 30px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        color: white;
+    background-image: url("/home/mohammad/Desktop/forcast.ma/images/bg-today-large.svg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    border-radius: 12px;
+    padding: 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
 }
 .weater-location h2 {
     font-size: 20px;
@@ -515,6 +518,7 @@ header {
 
 
     .current-weather-card {
+        background-image: url("/home/mohammad/Desktop/forcast.ma/images/bg-today-small.svg");
         padding: 22px;
         min-height: 190px;
         gap: 15px;

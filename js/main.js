@@ -82,15 +82,10 @@ function displaySuggestions(cities) {
     selectedSuggestionIndex = -1;
 
     if (cities.length === 0) {
-    suggestionsList.style.display = "none";
-
-    showInputError(
-        "No matching city",
-        "Check the spelling and try again."
-    );
-
-    return;
-}
+        suggestionsList.innerHTML = `<div class="no-match">No matching city found</div>`;
+        suggestionsList.style.display = "block";
+        return;
+    }
 
     cities.forEach((city) => {
         const item = document.createElement("div");
