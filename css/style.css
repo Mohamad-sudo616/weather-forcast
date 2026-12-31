@@ -52,11 +52,14 @@ header {
     margin-bottom: 28px;
     color: #f5f5ff;
 }
-.search-container{
+.search-container {
+    position: relative;
     display: flex;
-    justify-content: center;
     align-items: center;
-    gap:10px;
+    gap: 10px;
+
+    width: fit-content;
+    margin: 0 auto;
 }
 .search-input{
     width: 390px;
@@ -396,7 +399,9 @@ header {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
-    width: 100%;
+
+    width: 390px;
+
     background-color: #25253f;
     border-radius: 10px;
     max-height: 250px;
@@ -404,6 +409,7 @@ header {
     z-index: 100;
     display: none;
 }
+
 .suggestion-item {
     padding: 12px 16px;
     color: white;
@@ -553,6 +559,10 @@ header {
         width: 340px;
     }
 
+        .suggestions-list {
+        width: 340px;
+    }
+
 }
 
 @media (min-width: 601px) and (max-width: 768px) {
@@ -582,6 +592,9 @@ header {
         width: 100%;
     }
 
+    .suggestions-list {
+        width: calc(100% - 60px);
+    }
     .search-input {
         width: 100%;
         min-width: 0;
