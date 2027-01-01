@@ -690,7 +690,92 @@ function populateDaySelect(weatherData) {
     const today = weatherData.current.time.split("T")[0];
 
     daySelect.value = today;
+
+    updateDayDropdown();
 }
+
+
+const dayDropdown = document.querySelector(".day-dropdown");
+const dayDropdownBtn = document.querySelector(".day-dropdown-btn");
+const dayDropdownMenu = document.querySelector(".day-dropdown-menu");
+const selectedDayText = document.querySelector(".selected-day");
+
+
+function updateDayDropdown() {
+
+    dayDropdownMenu.innerHTML = "";
+
+    Array.from(daySelect.options).forEach(option => {
+
+        const dayOption = document.createElement("button");
+
+        dayOption.type = "button";
+        dayOption.classList.add("day-option");
+
+        dayOption.innerHTML = `
+            <span>${option.textContent}</span>
+            <span class="day-check">✓</span>
+        `;
+
+        if (option.value === daySelect.value) {
+            dayOption.classList.add("active");
+        }
+
+        dayOption.addEventListener("click", () => {
+
+            daySelect.value = option.value;
+
+            selectedDayText.textContent = option.textContent;
+
+            dayDropdownMenu.querySelectorAll(".day-option")
+                .forEach(item => item.classList.remove("active"));
+
+            dayOption.classList.add("active");
+
+            dayDropdown.classList.remove("open");
+
+            dayDropdownBtn.setAttribute("aria-expanded", "false");
+
+            displayHourlyForecast(
+                selectedWeatherData,
+                daySelect.value
+            );
+
+        });
+
+        dayDropdownMenu.appendChild(dayOption);
+
+    });
+
+    const selectedOption = daySelect.selectedOptions[0];
+
+    if (selectedOption) {
+        selectedDayText.textContent = selectedOption.textContent;
+    }
+}
+
+
+dayDropdownBtn.addEventListener("click", () => {
+
+    const isOpen = dayDropdown.classList.toggle("open");
+
+    dayDropdownBtn.setAttribute("aria-expanded", isOpen);
+
+});
+
+
+document.addEventListener("click", event => {
+
+    if (!dayDropdown.contains(event.target)) {
+
+        dayDropdown.classList.remove("open");
+
+        dayDropdownBtn.setAttribute("aria-expanded", "false");
+
+    }
+
+});
+
 
 
 function validateCityInput(value) {
