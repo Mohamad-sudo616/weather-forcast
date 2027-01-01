@@ -25,8 +25,11 @@ let currentSuggestions = [];
 
 let searchController = null;
 let weatherController = null;
-let isMetric = localStorage.getItem("isMetric") !== "false";
-
+let units = JSON.parse(localStorage.getItem("weatherUnits")) || {
+    temperature: "celsius",
+    wind: "kmh",
+    precipitation: "mm"
+};
 async function getWeather(latitude, longitude, signal) {
 
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
@@ -414,7 +417,7 @@ dateElement.textContent = localDate.toLocaleString("en-US", {
     windElement.textContent =
     formatWind(current.wind_speed_10m);
     precipitationElement.textContent =
-        `${current.precipitation} mm`;
+    formatPrecipitation(current.precipitation);
 
 const weatherInfo = getWeatherInfo(current.weather_code);
 
@@ -496,16 +499,27 @@ function abortRequest(controller) {
 ///
 //فرمول از هوش مصنوعی
 function formatTemperature(value) {
-    if (isMetric) {
-        return `${Math.round(value)}°`;
+    if (units.temperature === "fahrenheit") {
+        return `${Math.round(value * 9 / 5 + 32)}°F`;
     }
-    return `${Math.round(value * 9 / 5 + 32)}°`;
+
+    return `${Math.round(value)}°C`;
 }
+
 function formatWind(value) {
-    if (isMetric) {
-        return `${Math.round(value)} km/h`;
+    if (units.wind === "mph") {
+        return `${Math.round(value * 0.621371)} mph`;
     }
-    return `${Math.round(value * 0.621371)} mph`;
+
+    return `${Math.round(value)} km/h`;
+}
+
+function formatPrecipitation(value) {
+    if (units.precipitation === "inch") {
+        return `${(value / 25.4).toFixed(2)} in`;
+    }
+
+    return `${value} mm`;
 }
 
 function displayForecast(weatherData) {
@@ -578,17 +592,62 @@ hourlyList.appendChild(hourlyItem);
     });
 }
 //////
+function updateUnitMenu() {
+    unitOptions.forEach(option => {
+        const group = option.dataset.group;
+        const value = option.dataset.value;
+
+        option.classList.toggle(
+            "active",
+            units[group] === value
+        );
+    });
+}
+
 unitOptions.forEach(option => {
     option.addEventListener("click", () => {
-        isMetric = option.dataset.unit === "metric";
+        const group = option.dataset.group;
+        const value = option.dataset.value;
 
-        localStorage.setItem("isMetric", isMetric);
+        units[group] = value;
 
-        unitsDropdown.classList.remove("show");
+        localStorage.setItem(
+            "weatherUnits",
+            JSON.stringify(units)
+        );
 
+        updateUnitMenu();
         refreshWeatherDisplay();
     });
 });
+
+document.querySelector(".unit-switch-btn")
+    .addEventListener("click", () => {
+
+        const useImperial = units.temperature === "celsius";
+
+        units = useImperial
+            ? {
+                temperature: "fahrenheit",
+                wind: "mph",
+                precipitation: "inch"
+            }
+            : {
+                temperature: "celsius",
+                wind: "kmh",
+                precipitation: "mm"
+            };
+
+        localStorage.setItem(
+            "weatherUnits",
+            JSON.stringify(units)
+        );
+
+        updateUnitMenu();
+        refreshWeatherDisplay();
+    });
+
+updateUnitMenu();
 /////
 window.addEventListener("offline", () => {
     showCityError(

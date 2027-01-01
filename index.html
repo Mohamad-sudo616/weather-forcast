@@ -18,20 +18,55 @@
                     </div>
                     
                     <div class="units-container">
-                        <button class="units-btn">
-                            <img src="images/icon-units.svg" alt=""> <span>⌄</span>
-                            UNITS
-                        </button>
-                    
-                        <div class="units-dropdown">
-                            <button class="unit-option" data-unit="metric">
-                                °C / km/h
-                            </button>
-                            <button class="unit-option" data-unit="imperial">
-                                °F / mph
-                            </button>
-                        </div>
-                    </div>
+
+    <button class="units-btn" type="button">
+        Units ⚙
+    </button>
+
+    <div class="units-dropdown">
+
+        <button class="unit-switch-btn" type="button">
+            Switch to Imperial/Metric
+        </button>
+
+        <div class="unit-group">
+            <p class="unit-heading">TEMPERATURE</p>
+
+            <button class="unit-option" data-group="temperature" data-value="celsius">
+                Celsius (°C) <span class="unit-check">✓</span>
+            </button>
+
+            <button class="unit-option" data-group="temperature" data-value="fahrenheit">
+                Fahrenheit (°F) <span class="unit-check">✓</span>
+            </button>
+        </div>
+
+        <div class="unit-group">
+            <p class="unit-heading">WIND SPEED</p>
+
+            <button class="unit-option" data-group="wind" data-value="kmh">
+                km/h <span class="unit-check">✓</span>
+            </button>
+
+            <button class="unit-option" data-group="wind" data-value="mph">
+                mph <span class="unit-check">✓</span>
+            </button>
+        </div>
+
+        <div class="unit-group">
+            <p class="unit-heading">PRECIPITATION</p>
+
+            <button class="unit-option" data-group="precipitation" data-value="mm">
+                Millimeters (mm) <span class="unit-check">✓</span>
+            </button>
+
+            <button class="unit-option" data-group="precipitation" data-value="inch">
+                Inches (in) <span class="unit-check">✓</span>
+            </button>
+        </div>
+
+    </div>
+</div>
         </header>
 
         <main>
