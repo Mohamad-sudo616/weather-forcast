@@ -18,6 +18,8 @@ let selectedCity = null;
 const unitsDropdown = document.querySelector(".units-dropdown");
 const unitOptions = document.querySelectorAll(".unit-option");
 const loadingMessage = document.querySelector(".loading-message");
+const dashboard = document.querySelector(".dashboard-layout");
+
 let selectedSuggestionIndex = -1;
 let currentSuggestions = [];
 
@@ -186,8 +188,11 @@ const weatherData = await getWeather(
 if (controller !== weatherController) {
     return;
 }
-loadingMessage.textContent = "";
+loadingMessage.innerHTML = "";
+dashboard.classList.remove("hidden");
+
 searchInput.value = city.name;
+
 selectedWeatherData = weatherData;
 selectedCity = city;
 
@@ -219,37 +224,43 @@ showCityError(
 );
 }
 }
+
 //////////
+
+
 function showCityError(
     title = "City not found",
     message = "We couldn't find a matching city.",
     retryAction = null
 ) {
-    
-loadingMessage.innerHTML = `
-    <div class="error-container">
-        <span class="error-icon">!</span>
-        <h2>${title}</h2>
-        <p>${message}</p>
-        <button type="button" class="retry-btn">
-            Retry
-        </button>
-    </div>
-`;
+    // Always hide previous weather results
+    dashboard.classList.add("hidden");
 
-const retryBtn =
-loadingMessage.querySelector(".retry-btn");
+    loadingMessage.innerHTML = `
+        <div class="error-container">
+            <span class="error-icon">!</span>
+            <h2>${title}</h2>
+            <p>${message}</p>
+            <button type="button" class="retry-btn">
+                Try Again
+            </button>
+        </div>
+    `;
 
-retryBtn.addEventListener("click", () => {
+    const retryBtn = loadingMessage.querySelector(".retry-btn");
+
+    retryBtn.addEventListener("click", () => {
     loadingMessage.innerHTML = "";
-    if (retryAction) {
-        retryAction();
-    } else {
-        searchInput.value = "";
-        searchInput.focus();
-        }
-    });
+
+    if (selectedWeatherData) {
+        dashboard.classList.remove("hidden");
+    }
+
+    searchInput.focus();
+});
 }
+
+
 /////////////////////////////////////////////////////
 //کم کردن درخواست های کخ به ای بی ای داده میشه با کمک هوش مصنوعی
 let searchTimeout;
@@ -270,8 +281,11 @@ searchInput.addEventListener("input", () => {
     loadingMessage.innerHTML = "";
 
     if (cityName === "") {
-        return;
+    if (selectedWeatherData) {
+        dashboard.classList.remove("hidden");
     }
+    return;
+}
 
     const error = validateCityInput(cityName);
 
@@ -333,18 +347,18 @@ try {
         return;
     }
     
-if (cities.length === 0) {
-    showCityError("City not found", "We couldn't find a matching city. Check the spelling and try again."
-    );
-    return;
-}
+
 const exactMatch = cities.find(city =>
     city.name.toLowerCase() === cityName.toLowerCase()
 );
+
+
 if (!exactMatch) {
     showCityError(
         "City not found",
-        "No exact city match found. Please select a city from the suggestions."
+        "No exact city match found. Please select a city from the suggestions.",
+        null,
+        true
     );
     return;
 }
@@ -641,3 +655,6 @@ function validateCityInput(value) {
 
     return null;
 }
+
+
+
