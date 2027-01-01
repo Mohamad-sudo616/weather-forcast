@@ -221,9 +221,9 @@ displayHourlyForecast(
 console.error("Weather error:", error);
 
 showCityError(
-    "Unable to load weather",
-    "Something went wrong while fetching weather data. Please try again.",
-    () => selectCity(city)
+    "Something went wrong",
+    "We couldn't connect to the server (API error). Please try again in a few moments.",
+    searchCity
 );
 }
 }
@@ -232,35 +232,62 @@ showCityError(
 
 
 function showCityError(
-    title = "City not found",
-    message = "We couldn't find a matching city.",
+    title = "Something went wrong",
+    message = "We couldn't connect to the server (API error). Please try again in a few moments.",
     retryAction = null
 ) {
-    // Always hide previous weather results
+
     dashboard.classList.add("hidden");
 
     loadingMessage.innerHTML = `
         <div class="error-container">
-            <span class="error-icon">!</span>
+
+            <div class="error-icon">
+                <i class="ri-forbid-line"></i>
+            </div>
+
             <h2>${title}</h2>
+
             <p>${message}</p>
+
             <button type="button" class="retry-btn">
-                Try Again
+                <i class="ri-refresh-line"></i>
+                Retry
             </button>
+
         </div>
     `;
 
     const retryBtn = loadingMessage.querySelector(".retry-btn");
 
     retryBtn.addEventListener("click", () => {
+
     loadingMessage.innerHTML = "";
 
+    // Restore the previous weather dashboard
     if (selectedWeatherData) {
         dashboard.classList.remove("hidden");
     }
 
+    // Check whether the current input is still invalid
+    const error = validateCityInput(searchInput.value);
+
+    if (error) {
+        showInputError("Invalid input", error);
+        searchInput.focus();
+        return;
+    }
+
+    // Retry the search if a retry action exists
+    if (retryAction) {
+        retryAction();
+        return;
+    }
+
     searchInput.focus();
+
 });
+
 }
 
 
